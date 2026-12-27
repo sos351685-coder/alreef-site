@@ -365,7 +365,6 @@
   </div>
 
   <script>
-    // دوال الواجهة الأساسية (تعمل فوراً حتى قبل اكتمال تحميل السحابة)
     window.openModal = function(id) {
       document.getElementById(id).classList.add('open');
     };
@@ -404,7 +403,6 @@
     let allTransactions = [];
     let allDebts = [];
 
-    // جلب البيانات بدون orderBy لتفادي أي تعليق في الفهارس ثم ترتيبها برمجياً
     onSnapshot(collection(db, "finance_transactions"), (snapshot) => {
       allTransactions = snapshot.docs
         .map(d => ({ id: d.id, ...d.data() }))
@@ -428,7 +426,6 @@
       }
     }).catch(() => {});
 
-    // حفظ حركة مالية
     document.getElementById('txForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('txSubmitBtn');
@@ -448,14 +445,13 @@
         document.getElementById('txDate').valueAsDate = new Date();
         window.closeModal('txModal');
       } catch (err) {
-        alert("تعذر الحفظ في Firebase. السبب: " + err.message + "\nتأكدي من ضبط Rules إلى allow read, write: if true;");
+        alert("تعذر الحفظ في Firebase: " + err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = 'حفظ';
       }
     });
 
-    // حفظ دين
     document.getElementById('debtForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('debtSubmitBtn');
