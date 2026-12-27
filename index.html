@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الريف الجديد | الإدارة المالية</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6d28d9;
+      --primary-light: #ede9fe;
+      --secondary: #0f172a;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    /* القائمة الجانبية */
+    aside {
+      width: 260px; background: var(--card); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between; padding: 1.5rem 1rem;
+      position: fixed; height: 100vh; right: 0; top: 0; z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 2rem; padding: 0 0.5rem; }
+    .brand-icon {
+      width: 38px; height: 38px; background: var(--primary); color: #fff;
+      border-radius: 10px; display: grid; place-items: center; font-weight: bold; font-size: 1.2rem;
+    }
+    .brand h2 { font-size: 1.05rem; line-height: 1.3; color: var(--secondary); }
+    .brand span { color: var(--primary); }
+
+    nav button {
+      width: 100%; text-align: right; background: transparent; border: none;
+      padding: 0.8rem 1rem; border-radius: 10px; color: var(--muted);
+      font-size: 0.95rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px;
+      margin-bottom: 0.4rem; transition: 0.2s;
+    }
+    nav button:hover, nav button.active { background: var(--primary-light); color: var(--primary); }
+
+    .sidebar-footer { font-size: 0.8rem; color: var(--muted); text-align: center; border-top: 1px solid var(--border); padding-top: 1rem; }
+
+    /* المحتوى الرئيسي */
+    main { margin-right: 260px; flex: 1; padding: 2rem; max-width: 1200px; }
+    .badge {
+      display: inline-block; background: var(--primary-light); color: var(--primary);
+      padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 700; margin-bottom: 0.8rem;
+    }
+    .header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+    h1 { font-size: 1.6rem; color: var(--secondary); }
+    .subtitle { color: var(--muted); font-size: 0.95rem; }
+
+    /* أزرار التبديل بين الحسابات */
+    .account-switcher {
+      display: inline-flex; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 1rem;
+    }
+    .account-switcher button {
+      border: none; padding: 0.55rem 1.2rem; border-radius: 9px; font-weight: 700;
+      cursor: pointer; background: transparent; color: var(--muted); transition: 0.2s;
+    }
+    .account-switcher button.active { background: var(--card); color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.06); }
+
+    .info-note {
+      background: #fff; border: 1px solid var(--border); padding: 0.8rem 1rem;
+      border-radius: 10px; font-size: 0.88rem; color: var(--muted); margin-bottom: 1.5rem;
+    }
+
+    /* البطاقات الإحصائية */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat-card { background: var(--card); padding: 1.2rem; border-radius: 14px; border: 1px solid var(--border); }
+    .stat-card small { color: var(--muted); font-weight: 600; display: block; margin-bottom: 0.4rem; }
+    .stat-card h3 { font-size: 1.4rem; color: var(--secondary); }
+    .text-success { color: var(--success) !important; }
+    .text-danger { color: var(--danger) !important; }
+
+    /* الأزرار والجداول */
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 0.65rem 1.2rem;
+      border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .card-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .card-box h3 { margin-bottom: 1rem; font-size: 1.1rem; }
+
+    .filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .filter-btn {
+      background: #fff; border: 1px solid var(--border); padding: 0.4rem 0.9rem;
+      border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    }
+    .filter-btn.active { background: var(--secondary); color: #fff; border-color: var(--secondary); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+    th, td { padding: 0.85rem; text-align: right; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    th { background: #f8fafc; color: var(--muted); font-weight: 700; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* النوافذ المنبثقة (Modal) */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: none;
+      place-items: center; z-index: 50; padding: 1rem;
+    }
+    .modal-overlay.open { display: grid; }
+    .modal { background: #fff; width: 100%; max-width: 460px; border-radius: 16px; padding: 1.5rem; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+    .close-btn { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 0.65rem; border: 1px solid var(--border); border-radius: 9px; font-size: 0.95rem;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.2rem; }
+
+    .alert-cloud {
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+      padding: 1rem; border-radius: 12px; font-size: 0.9rem; margin-top: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      aside { position: static; width: 100%; height: auto; border-left: none; border-bottom: 1px solid var(--border); }
+      body { flex-direction: column; }
+      main { margin-right: 0; padding: 1rem; }
+    }
+    @media print {
+      aside, .btn, .filters, .account-switcher { display: none !important; }
+      main { margin-right: 0; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- القائمة الجانبية -->
+  <aside>
+    <div>
+      <div class="brand">
+        <div class="brand-icon">✦</div>
+        <div>
+          <h2 id="sidebarSchoolName"><span>مدرسة الريف الجديد</span> الإدارة المالية</h2>
+          <small style="color: var(--muted);">نظام متابعة الديون والمصاريف</small>
+        </div>
+      </div>
+      <nav>
+        <button class="active" onclick="switchTab('dashboard', this)">▦ لوحة التحكم</button>
+        <button onclick="switchTab('transactions', this)">⇄ الحركات المالية</button>
+        <button onclick="switchTab('debts', this)">◈ الديون</button>
+        <button onclick="switchTab('reports', this)">▤ التقارير</button>
+        <button onclick="switchTab('settings', this)">⚙ الإعدادات والنسخ</button>
+      </nav>
+    </div>
+    <div class="sidebar-footer">© مدرسة الريف الجديد للتعليم الخاص</div>
+  </aside>
+
+  <!-- المحتوى الرئيسي -->
+  <main>
+    <!-- شريط اختيار الحساب المشترك -->
+    <div class="account-switcher">
+      <button id="btnAccSchool" class="active" onclick="setAccount('school')">حسابات المدرسة</button>
+      <button id="btnAccPersonal" onclick="setAccount('personal')">الحسابات الشخصية</button>
+    </div>
+    <div class="info-note">
+      الحسابان منفصلان تماماً. اختاري الحساب المطلوب قبل تسجيل أي حركة، ويمكنك التبديل بينهما من هنا.
+    </div>
+
+    <!-- 1. لوحة التحكم -->
+    <section id="dashboard" class="section active">
+      <span class="badge">💜 نظام مالي سحابي (Firebase)</span>
+      <div class="header-flex">
+        <div>
+          <h1>مرحباً بكِ 👋</h1>
+          <p class="subtitle">ملخص الحسابات والحركة المالية</p>
+        </div>
+        <button class="btn" onclick="openModal('txModal')">＋ تسجيل حركة مالية</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><small>إجمالي الإيرادات</small><h3 id="statIncome" class="text-success">0.00 د.ل</h3></div>
+        <div class="stat-card"><small>إجمالي المصاريف</small><h3 id="statExpense" class="text-danger">0.00 د.ل</h3></div>
+        <div class="stat-card"><small>الرصيد الصافي</small><h3 id="statBalance">0.00 د.ل</h3></div>
+        <div class="stat-card"><small>ديون لي (مستحقة لنا)</small><h3 id="statDebtFor" class="text-success">0.00 د.ل</h3></div>
+        <div class="stat-card"><small>ديون عليّ (مستحقة علينا)</small><h3 id="statDebtOn" class="text-danger">0.00 د.ل</h3></div>
+      </div>
+
+      <div class="card-box">
+        <h3>آخر الحركات المالية</h3>
+        <table>
+          <thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>النوع</th><th>المبلغ</th></tr></thead>
+          <tbody id="recentTxTable"><tr><td colspan="5" style="text-align:center">جاري التحميل من السحابة...</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="card-box">
+        <h3>ملخص المصاريف حسب التصنيف</h3>
+        <div id="categorySummary" style="color: var(--muted); font-size: 0.92rem;">لا توجد مصاريف مسجلة بعد.</div>
+      </div>
+    </section>
+
+    <!-- 2. الحركات المالية -->
+    <section id="transactions" class="section">
+      <div class="header-flex">
+        <div>
+          <h1>الحركات المالية</h1>
+          <p class="subtitle">تسجيل ومتابعة الإيرادات والمصاريف والسداد</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline" onclick="window.print()">طباعة القائمة</button>
+          <button class="btn" onclick="openModal('txModal')">＋ إضافة حركة</button>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div class="filters">
+          <button class="filter-btn active" onclick="filterTx('all', this)">كل أنواع الحركات</button>
+          <button class="filter-btn" onclick="filterTx('income', this)">إيراد</button>
+          <button class="filter-btn" onclick="filterTx('expense', this)">مصروف</button>
+          <button class="filter-btn" onclick="filterTx('debt_payment', this)">سداد دين</button>
+        </div>
+        <table>
+          <thead><tr><th>التاريخ</th><th>البيان</th><th>التصنيف</th><th>النوع</th><th>المبلغ</th><th>إجراء</th></tr></thead>
+          <tbody id="allTxTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. إدارة الديون -->
+    <section id="debts" class="section">
+      <div class="header-flex">
+        <div>
+          <h1>إدارة الديون</h1>
+          <p class="subtitle">الديون لكِ والديون عليكِ مع متابعة السداد</p>
+        </div>
+        <button class="btn" onclick="openModal('debtModal')">＋ إضافة دين</button>
+      </div>
+
+      <div class="card-box">
+        <div class="filters">
+          <button class="filter-btn active" onclick="filterDebts('all', this)">كل الديون</button>
+          <button class="filter-btn" onclick="filterDebts('for_me', this)">ديون لي (مستحقة لنا)</button>
+          <button class="filter-btn" onclick="filterDebts('on_me', this)">ديون عليّ (مستحقة علينا)</button>
+        </div>
+        <table>
+          <thead><tr><th>الطرف / الجهة</th><th>النوع</th><th>المبلغ الكلي</th><th>المسدد</th><th>المتبقي</th><th>إجراء</th></tr></thead>
+          <tbody id="debtsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. التقارير -->
+    <section id="reports" class="section">
+      <div class="header-flex">
+        <div>
+          <h1>التقارير المالية</h1>
+          <p class="subtitle">ملخص الإيرادات والمصاريف والديون حسب الحساب</p>
+        </div>
+        <button class="btn btn-outline" onclick="window.print()">طباعة التقرير</button>
+      </div>
+      <div class="card-box">
+        <h3>تقرير الحركات التفصيلي</h3>
+        <table>
+          <thead><tr><th>التاريخ</th><th>الحساب</th><th>البيان</th><th>النوع</th><th>المبلغ</th></tr></thead>
+          <tbody id="reportTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. الإعدادات والنسخ الاحتياطي -->
+    <section id="settings" class="section">
+      <div class="header-flex">
+        <div>
+          <h1>الإعدادات والنسخ الاحتياطي</h1>
+          <p class="subtitle">إدارة بيانات النظام وحفظ نسخة احتياطية</p>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h3>بيانات النظام</h3>
+        <p class="subtitle" style="margin-bottom: 1rem;">العملة المعتمدة: الدينار الليبي (د.ل).</p>
+        <div class="form-group" style="max-width: 400px;">
+          <label>اسم المدرسة</label>
+          <input type="text" id="schoolNameInput" value="مدرسة الريف الجديد للتعليم الخاص" />
+        </div>
+        <button class="btn" onclick="saveSchoolName()">حفظ الاسم</button>
+      </div>
+
+      <div class="card-box">
+        <h3>النسخ الاحتياطي (JSON)</h3>
+        <p class="subtitle" style="margin-bottom: 1rem;">نزّلي نسخة JSON للاحتفاظ بكل الحركات والديون السحابية على جهازك.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" onclick="exportBackup()">تنزيل نسخة احتياطية</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            استيراد نسخة <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
+          </label>
+        </div>
+        <div class="alert-cloud">
+          <strong>✅ متصل بالسحابة (Firebase Firestore):</strong> يتم حفظ جميع البيانات ومزامنتها تلقائياً عبر السحابة، ويمكنك الوصول إليها من أي جهاز.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة إضافة حركة مالية -->
+  <div id="txModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>إضافة حركة مالية</h3>
+        <button class="close-btn" onclick="closeModal('txModal')">✕</button>
+      </div>
+      <form id="txForm">
+        <div class="form-group">
+          <label>نوع الحركة</label>
+          <select id="txType" required>
+            <option value="income">إيراد</option>
+            <option value="expense">مصروف</option>
+            <option value="debt_payment">سداد دين</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>المبلغ (د.ل)</label>
+          <input type="number" step="0.01" id="txAmount" required placeholder="0.00" />
+        </div>
+        <div class="form-group">
+          <label>التصنيف</label>
+          <input type="text" id="txCategory" required placeholder="مثال: رواتب، قرطاسية، أقساط..." />
+        </div>
+        <div class="form-group">
+          <label>البيان / الوصف</label>
+          <input type="text" id="txDesc" required placeholder="تفاصيل الحركة" />
+        </div>
+        <div class="form-group">
+          <label>التاريخ</label>
+          <input type="date" id="txDate" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeModal('txModal')">إلغاء</button>
+          <button type="submit" class="btn">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة دين -->
+  <div id="debtModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>إضافة سجل دين</h3>
+        <button class="close-btn" onclick="closeModal('debtModal')">✕</button>
+      </div>
+      <form id="debtForm">
+        <div class="form-group">
+          <label>نوع الدين</label>
+          <select id="debtType" required>
+            <option value="for_me">دين لي (مستحق لنا)</option>
+            <option value="on_me">دين عليّ (مستحق علينا)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>اسم الشخص أو الجهة</label>
+          <input type="text" id="debtPerson" required placeholder="الاسم" />
+        </div>
+        <div class="form-group">
+          <label>المبلغ الكلي (د.ل)</label>
+          <input type="number" step="0.01" id="debtAmount" required placeholder="0.00" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeModal('debtModal')">إلغاء</button>
+          <button type="submit" class="btn">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ربط Firebase SDK (النسخة المعيارية v10) -->
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, updateDoc, setDoc, getDoc, query, orderBy } from "https://gstatic.com";
+
+    // ⚠️ استبدلي هذه البيانات ببيانات مشروعك من لوحة تحكم Firebase
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let currentAccount = 'school'; // 'school' أو 'personal'
+    let currentTxFilter = 'all';
+    let currentDebtFilter = 'all';
+    let allTransactions = [];
+    let allDebts = [];
+
+    document.getElementById('txDate').valueAsDate = new Date();
+
+    // الاستماع اللحظي للحركات المالية من Firestore
+    onSnapshot(query(collection(db, "finance_transactions"), orderBy("date", "desc")), (snapshot) => {
+      allTransactions = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderUI();
+    });
+
+    // الاستماع اللحظي للديون من Firestore
+    onSnapshot(collection(db, "finance_debts"), (snapshot) => {
+      allDebts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderUI();
+    });
+
+    // جلب اسم المدرسة المحفوظ سحابياً
+    getDoc(doc(db, "finance_settings", "general")).then(snap => {
+      if (snap.exists() && snap.data().schoolName) {
+        const name = snap.data().schoolName;
+        document.getElementById('schoolNameInput').value = name;
+        document.getElementById('sidebarSchoolName').innerHTML = `<span>${name}</span> الإدارة المالية`;
+      }
+    });
+
+    // إضافة حركة مالية جديدة
+    document.getElementById('txForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "finance_transactions"), {
+        account: currentAccount,
+        type: document.getElementById('txType').value,
+        amount: parseFloat(document.getElementById('txAmount').value),
+        category: document.getElementById('txCategory').value,
+        desc: document.getElementById('txDesc').value,
+        date: document.getElementById('txDate').value,
+        createdAt: new Date().toISOString()
+      });
+      e.target.reset();
+      document.getElementById('txDate').valueAsDate = new Date();
+      window.closeModal('txModal');
+    });
+
+    // إضافة دين جديد
+    document.getElementById('debtForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, "finance_debts"), {
+        account: currentAccount,
+        type: document.getElementById('debtType').value,
+        person: document.getElementById('debtPerson').value,
+        total: parseFloat(document.getElementById('debtAmount').value),
+        paid: 0
+      });
+      e.target.reset();
+      window.closeModal('debtModal');
+    });
+
+    // تحديث الواجهة بالكامل حسب الحساب المختار
+    function renderUI() {
+      const txs = allTransactions.filter(t => t.account === currentAccount);
+      const debts = allDebts.filter(d => d.account === currentAccount);
+
+      // الإحصائيات
+      const income = txs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const expense = txs.filter(t => t.type === 'expense' || t.type === 'debt_payment').reduce((s, t) => s + t.amount, 0);
+      const debtFor = debts.filter(d => d.type === 'for_me').reduce((s, d) => s + (d.total - d.paid), 0);
+      const debtOn = debts.filter(d => d.type === 'on_me').reduce((s, d) => s + (d.total - d.paid), 0);
+
+      document.getElementById('statIncome').textContent = income.toFixed(2) + ' د.ل';
+      document.getElementById('statExpense').textContent = expense.toFixed(2) + ' د.ل';
+      document.getElementById('statBalance').textContent = (income - expense).toFixed(2) + ' د.ل';
+      document.getElementById('statDebtFor').textContent = debtFor.toFixed(2) + ' د.ل';
+      document.getElementById('statDebtOn').textContent = debtOn.toFixed(2) + ' د.ل';
+
+      // آخر الحركات
+      const typeLabels = { income: 'إيراد', expense: 'مصروف', debt_payment: 'سداد دين' };
+      document.getElementById('recentTxTable').innerHTML = txs.slice(0, 5).map(t => `
+        <tr><td>${t.date}</td><td>${t.desc}</td><td>${t.category}</td><td>${typeLabels[t.type]}</td><td>${t.amount.toFixed(2)} د.ل</td></tr>
+      `).join('') || '<tr><td colspan="5" style="text-align:center">لا توجد حركات مسجلة</td></tr>';
+
+      // ملخص التصنيفات
+      const cats = {};
+      txs.filter(t => t.type === 'expense').forEach(t => cats[t.category] = (cats[t.category] || 0) + t.amount);
+      document.getElementById('categorySummary').innerHTML = Object.entries(cats)
+        .map(([k, v]) => `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;"><span>${k}</span><strong>${v.toFixed(2)} د.ل</strong></div>`)
+        .join('') || 'لا توجد مصاريف مسجلة بعد.';
+
+      // جدول الحركات الكامل
+      const filteredTx = currentTxFilter === 'all' ? txs : txs.filter(t => t.type === currentTxFilter);
+      document.getElementById('allTxTable').innerHTML = filteredTx.map(t => `
+        <tr>
+          <td>${t.date}</td><td>${t.desc}</td><td>${t.category}</td><td>${typeLabels[t.type]}</td><td>${t.amount.toFixed(2)} د.ل</td>
+          <td><button class="filter-btn text-danger" onclick="deleteItem('finance_transactions','${t.id}')">حذف</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" style="text-align:center">لا توجد بيانات</td></tr>';
+
+      // جدول الديون
+      const filteredDebts = currentDebtFilter === 'all' ? debts : debts.filter(d => d.type === currentDebtFilter);
+      document.getElementById('debtsTable').innerHTML = filteredDebts.map(d => {
+        const rem = d.total - d.paid;
+        return `<tr>
+          <td>${d.person}</td>
+          <td>${d.type === 'for_me' ? 'دين لي' : 'دين عليّ'}</td>
+          <td>${d.total.toFixed(2)} د.ل</td>
+          <td>${d.paid.toFixed(2)} د.ل</td>
+          <td><strong>${rem.toFixed(2)} د.ل</strong></td>
+          <td>
+            ${rem > 0 ? `<button class="filter-btn" onclick="payDebt('${d.id}', ${d.paid}, ${d.total}, '${d.person}')">تسجيل دفعة</button>` : 'مكتمل ✅'}
+            <button class="filter-btn text-danger" onclick="deleteItem('finance_debts','${d.id}')">حذف</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" style="text-align:center">لا توجد ديون مسجلة</td></tr>';
+
+      // جدول التقارير
+      document.getElementById('reportTable').innerHTML = txs.map(t => `
+        <tr><td>${t.date}</td><td>${t.account === 'school' ? 'المدرسة' : 'شخصي'}</td><td>${t.desc}</td><td>${typeLabels[t.type]}</td><td>${t.amount.toFixed(2)} د.ل</td></tr>
+      `).join('');
+    }
+
+    // دوال التحكم العامة
+    window.setAccount = (acc) => {
+      currentAccount = acc;
+      document.getElementById('btnAccSchool').classList.toggle('active', acc === 'school');
+      document.getElementById('btnAccPersonal').classList.toggle('active', acc === 'personal');
+      renderUI();
+    };
+
+    window.switchTab = (tabId, btn) => {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    };
+
+    window.filterTx = (type, btn) => {
+      currentTxFilter = type;
+      btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderUI();
+    };
+
+    window.filterDebts = (type, btn) => {
+      currentDebtFilter = type;
+      btn.parentElement.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderUI();
+    };
+
+    window.openModal = (id) => document.getElementById(id).classList.add('open');
+    window.closeModal = (id) => document.getElementById(id).classList.remove('open');
+
+    window.deleteItem = async (colName, id) => {
+      if (confirm('هل أنتِ متأكدة من الحذف؟')) await deleteDoc(doc(db, colName, id));
+    };
+
+    window.payDebt = async (id, currentPaid, total, person) => {
+      const val = parseFloat(prompt(`أدخلي قيمة الدفعة المسددة لـ (${person}) - المتبقي ${(total - currentPaid).toFixed(2)} د.ل:`));
+      if (!val || val <= 0) return;
+      await updateDoc(doc(db, "finance_debts", id), { paid: Math.min(total, currentPaid + val) });
+      await addDoc(collection(db, "finance_transactions"), {
+        account: currentAccount, type: 'debt_payment', amount: val,
+        category: 'سداد ديون', desc: `سداد دفعة دين - ${person}`,
+        date: new Date().toISOString().split('T')[0], createdAt: new Date().toISOString()
+      });
+    };
+
+    window.saveSchoolName = async () => {
+      const name = document.getElementById('schoolNameInput').value.trim();
+      if (!name) return;
+      await setDoc(doc(db, "finance_settings", "general"), { schoolName: name });
+      document.getElementById('sidebarSchoolName').innerHTML = `<span>${name}</span> الإدارة المالية`;
+      alert('تم حفظ اسم المدرسة في السحابة!');
+    };
+
+    window.exportBackup = () => {
+      const data = JSON.stringify({ transactions: allTransactions, debts: allDebts }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `alreef-finance-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+    };
+
+    window.importBackup = async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (parsed.transactions) {
+        for (const t of parsed.transactions) { delete t.id; await addDoc(collection(db, "finance_transactions"), t); }
+      }
+      if (parsed.debts) {
+        for (const d of parsed.debts) { delete d.id; await addDoc(collection(db, "finance_debts"), d); }
+      }
+      alert('تم استيراد النسخة الاحتياطية إلى Firebase بنجاح!');
+    };
+  </script>
+</body>
+</html>
