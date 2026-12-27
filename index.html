@@ -22,18 +22,20 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
     body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
 
+    /* القائمة الجانبية */
     aside {
       width: 260px; background: var(--card); border-left: 1px solid var(--border);
       display: flex; flex-direction: column; justify-content: space-between; padding: 1.5rem 1rem;
       position: fixed; height: 100vh; right: 0; top: 0; z-index: 10;
     }
-    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 2rem; padding: 0 0.5rem; }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; padding: 0 0.5rem; }
     .brand-icon {
       width: 38px; height: 38px; background: var(--primary); color: #fff;
-      border-radius: 10px; display: grid; place-items: center; font-weight: bold; font-size: 1.2rem;
+      border-radius: 10px; display: grid; place-items: center; font-weight: bold; font-size: 1.2rem; flex-shrink: 0;
     }
     .brand h2 { font-size: 1.05rem; line-height: 1.3; color: var(--secondary); }
     .brand span { color: var(--primary); }
+    .nav-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; padding: 0 1rem; margin-bottom: 0.5rem; }
 
     nav button {
       width: 100%; text-align: right; background: transparent; border: none;
@@ -42,8 +44,11 @@
       margin-bottom: 0.4rem; transition: 0.2s;
     }
     nav button:hover, nav button.active { background: var(--primary-light); color: var(--primary); }
-    .sidebar-footer { font-size: 0.8rem; color: var(--muted); text-align: center; border-top: 1px solid var(--border); padding-top: 1rem; }
 
+    .sidebar-footer { font-size: 0.8rem; color: var(--muted); text-align: center; border-top: 1px solid var(--border); padding-top: 1rem; }
+    .sidebar-footer small { display: block; margin-bottom: 4px; color: var(--text); font-weight: 600; }
+
+    /* المحتوى الرئيسي */
     main { margin-right: 260px; flex: 1; padding: 2rem; max-width: 1200px; }
     .badge {
       display: inline-block; background: var(--primary-light); color: var(--primary);
@@ -53,7 +58,8 @@
     h1 { font-size: 1.6rem; color: var(--secondary); }
     .subtitle { color: var(--muted); font-size: 0.95rem; }
 
-    .account-switcher { display: inline-flex; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 1rem; }
+    /* مبدل الحسابات */
+    .account-switcher { display: inline-flex; background: #e2e8f0; padding: 4px; border-radius: 12px; margin-bottom: 0.8rem; }
     .account-switcher button {
       border: none; padding: 0.55rem 1.2rem; border-radius: 9px; font-weight: 700;
       cursor: pointer; background: transparent; color: var(--muted); transition: 0.2s;
@@ -65,13 +71,15 @@
       border-radius: 10px; font-size: 0.88rem; color: var(--muted); margin-bottom: 1.5rem;
     }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    /* البطاقات الإحصائية */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
     .stat-card { background: var(--card); padding: 1.2rem; border-radius: 14px; border: 1px solid var(--border); }
     .stat-card small { color: var(--muted); font-weight: 600; display: block; margin-bottom: 0.4rem; }
     .stat-card h3 { font-size: 1.4rem; color: var(--secondary); }
     .text-success { color: var(--success) !important; }
     .text-danger { color: var(--danger) !important; }
 
+    /* الأزرار والجداول */
     .btn {
       background: var(--primary); color: #fff; border: none; padding: 0.65rem 1.2rem;
       border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 6px;
@@ -95,6 +103,7 @@
     .section { display: none; }
     .section.active { display: block; }
 
+    /* النوافذ المنبثقة */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none;
       place-items: center; z-index: 999; padding: 1rem;
@@ -128,15 +137,16 @@
 </head>
 <body>
 
+  <!-- القائمة الجانبية -->
   <aside>
     <div>
       <div class="brand">
         <div class="brand-icon">✦</div>
         <div>
           <h2 id="sidebarSchoolName"><span>مدرسة الريف الجديد</span> الإدارة المالية</h2>
-          <small style="color: var(--muted);">نظام متابعة الديون والمصاريف</small>
         </div>
       </div>
+      <div class="nav-label">القائمة الرئيسية</div>
       <nav>
         <button type="button" class="active" onclick="switchTab('dashboard', this)">▦ لوحة التحكم</button>
         <button type="button" onclick="switchTab('transactions', this)">⇄ الحركات المالية</button>
@@ -145,27 +155,31 @@
         <button type="button" onclick="switchTab('settings', this)">⚙ الإعدادات والنسخ</button>
       </nav>
     </div>
-    <div class="sidebar-footer">© مدرسة الريف الجديد للتعليم الخاص</div>
+    <div class="sidebar-footer">
+      <small>نظام متابعة الديون والمصاريف</small>
+      © مدرسة الريف الجديد للتعليم الخاص
+    </div>
   </aside>
 
+  <!-- المحتوى الرئيسي -->
   <main>
-    <div class="account-switcher">
-      <button type="button" id="btnAccSchool" class="active" onclick="setAccount('school')">حسابات المدرسة</button>
-      <button type="button" id="btnAccPersonal" onclick="setAccount('personal')">الحسابات الشخصية</button>
-    </div>
-    <div class="info-note">
-      الحسابان منفصلان تماماً. اختاري الحساب المطلوب قبل تسجيل أي حركة، ويمكنك التبديل بينهما من هنا.
-    </div>
-
     <!-- 1. لوحة التحكم -->
     <section id="dashboard" class="section active">
-      <span class="badge" id="cloudStatus">💜 متصل بالسحابة (Firebase)</span>
+      <span class="badge" id="cloudStatus">💜 نظام مالي سحابي مستقل (Firebase)</span>
       <div class="header-flex">
         <div>
           <h1>مرحباً بكِ 👋</h1>
           <p class="subtitle">ملخص الحسابات والحركة المالية</p>
         </div>
         <button type="button" class="btn" onclick="openModal('txModal')">＋ تسجيل حركة مالية</button>
+      </div>
+
+      <div class="account-switcher">
+        <button type="button" class="acc-school active" onclick="setAccount('school')">حسابات المدرسة</button>
+        <button type="button" class="acc-personal" onclick="setAccount('personal')">الحسابات الشخصية</button>
+      </div>
+      <div class="info-note">
+        الحسابان منفصلان تماماً. اختاري الحساب المطلوب قبل تسجيل أي حركة، ويمكنك التبديل بينهما من هنا.
       </div>
 
       <div class="stats-grid">
@@ -203,6 +217,11 @@
         </div>
       </div>
 
+      <div class="account-switcher">
+        <button type="button" class="acc-school active" onclick="setAccount('school')">حسابات المدرسة</button>
+        <button type="button" class="acc-personal" onclick="setAccount('personal')">الحسابات الشخصية</button>
+      </div>
+
       <div class="card-box">
         <div class="filters">
           <button type="button" class="filter-btn active" onclick="filterTx('all', this)">كل أنواع الحركات</button>
@@ -227,6 +246,11 @@
         <button type="button" class="btn" onclick="openModal('debtModal')">＋ إضافة دين</button>
       </div>
 
+      <div class="account-switcher">
+        <button type="button" class="acc-school active" onclick="setAccount('school')">حسابات المدرسة</button>
+        <button type="button" class="acc-personal" onclick="setAccount('personal')">الحسابات الشخصية</button>
+      </div>
+
       <div class="card-box">
         <div class="filters">
           <button type="button" class="filter-btn active" onclick="filterDebts('all', this)">كل الديون</button>
@@ -249,8 +273,14 @@
         </div>
         <button type="button" class="btn btn-outline" onclick="window.print()">طباعة التقرير</button>
       </div>
+
+      <div class="account-switcher">
+        <button type="button" class="acc-school active" onclick="setAccount('school')">حسابات المدرسة</button>
+        <button type="button" class="acc-personal" onclick="setAccount('personal')">الحسابات الشخصية</button>
+      </div>
+
       <div class="card-box">
-        <h3>تقرير الحركات التفصيلي</h3>
+        <h3>تقرير الحركات</h3>
         <table>
           <thead><tr><th>التاريخ</th><th>الحساب</th><th>البيان</th><th>النوع</th><th>المبلغ</th></tr></thead>
           <tbody id="reportTable"></tbody>
@@ -263,13 +293,13 @@
       <div class="header-flex">
         <div>
           <h1>الإعدادات والنسخ الاحتياطي</h1>
-          <p class="subtitle">إدارة بيانات النظام وحفظ نسخة احتياطية</p>
+          <p class="subtitle">إدارة بيانات النظام السحابي وحفظ نسخة احتياطية</p>
         </div>
       </div>
 
       <div class="card-box">
         <h3>بيانات النظام</h3>
-        <p class="subtitle" style="margin-bottom: 1rem;">العملة المعتمدة: الدينار الليبي (د.ل).</p>
+        <p class="subtitle" style="margin-bottom: 1rem;">اسم النظام: مدرسة الريف الجديد للتعليم الخاص — الإدارة المالية. العملة: الدينار الليبي (د.ل).</p>
         <div class="form-group" style="max-width: 400px;">
           <label>اسم المدرسة</label>
           <input type="text" id="schoolNameInput" value="مدرسة الريف الجديد للتعليم الخاص" />
@@ -278,8 +308,8 @@
       </div>
 
       <div class="card-box">
-        <h3>النسخ الاحتياطي (JSON)</h3>
-        <p class="subtitle" style="margin-bottom: 1rem;">نزّلي نسخة JSON للاحتفاظ بكل الحركات والديون السحابية على جهازك.</p>
+        <h3>النسخ الاحتياطي</h3>
+        <p class="subtitle" style="margin-bottom: 1rem;">نزّلي نسخة JSON للاحتفاظ بكل الحركات والديون، ويمكن استيرادها لاحقاً.</p>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <button type="button" class="btn" onclick="exportBackup()">تنزيل نسخة احتياطية</button>
           <label class="btn btn-outline" style="cursor:pointer;">
@@ -287,17 +317,17 @@
           </label>
         </div>
         <div class="alert-cloud">
-          <strong>✅ متصل بالسحابة (Firebase Firestore):</strong> يتم حفظ جميع البيانات ومزامنتها تلقائياً عبر السحابة.
+          <strong>✅ متصل بالسحابة (Firebase Firestore):</strong> يتم حفظ جميع الحركات والديون سحابياً ومزامنتها تلقائياً بين جميع أجهزتك.
         </div>
       </div>
     </section>
   </main>
 
-  <!-- نافذة إضافة حركة مالية -->
+  <!-- نافذة إضافة حركة -->
   <div id="txModal" class="modal-overlay">
     <div class="modal">
       <div class="modal-header">
-        <h3>إضافة حركة مالية</h3>
+        <h3>إضافة حركة</h3>
         <button type="button" class="close-btn" onclick="closeModal('txModal')">✕</button>
       </div>
       <form id="txForm">
@@ -337,7 +367,7 @@
   <div id="debtModal" class="modal-overlay">
     <div class="modal">
       <div class="modal-header">
-        <h3>إضافة سجل دين</h3>
+        <h3>إضافة دين</h3>
         <button type="button" class="close-btn" onclick="closeModal('debtModal')">✕</button>
       </div>
       <form id="debtForm">
@@ -365,12 +395,8 @@
   </div>
 
   <script>
-    window.openModal = function(id) {
-      document.getElementById(id).classList.add('open');
-    };
-    window.closeModal = function(id) {
-      document.getElementById(id).classList.remove('open');
-    };
+    window.openModal = function(id) { document.getElementById(id).classList.add('open'); };
+    window.closeModal = function(id) { document.getElementById(id).classList.remove('open'); };
     window.switchTab = function(tabId, btn) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
       document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
@@ -381,8 +407,9 @@
   </script>
 
   <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, updateDoc, setDoc, getDoc } from "https://gstatic.com";
+    const sdkBase = "https://" + "gstatic.com";
+    const { initializeApp } = await import(sdkBase + "firebase-app.js");
+    const { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, updateDoc, setDoc, getDoc } = await import(sdkBase + "firebase-firestore.js");
 
     const firebaseConfig = {
       apiKey: "AIzaSyAqVyx33jbFFZpPT3EOLw3DItAyBGVnrS4",
@@ -410,7 +437,7 @@
       renderUI();
     }, (error) => {
       console.error(error);
-      document.getElementById('cloudStatus').textContent = "⚠️ تأكدي من تفعيل Rules في Firebase";
+      document.getElementById('cloudStatus').textContent = "⚠️ يرجى تفعيل Rules في Firebase";
     });
 
     onSnapshot(collection(db, "finance_debts"), (snapshot) => {
@@ -493,7 +520,7 @@
       const typeLabels = { income: 'إيراد', expense: 'مصروف', debt_payment: 'سداد دين' };
       document.getElementById('recentTxTable').innerHTML = txs.slice(0, 5).map(t => `
         <tr><td>${t.date}</td><td>${t.desc}</td><td>${t.category}</td><td>${typeLabels[t.type] || t.type}</td><td>${Number(t.amount).toFixed(2)} د.ل</td></tr>
-      `).join('') || '<tr><td colspan="5" style="text-align:center">لا توجد حركات مسجلة</td></tr>';
+      `).join('') || '<tr><td colspan="5" style="text-align:center">لا توجد حركات مسجلة بعد</td></tr>';
 
       const cats = {};
       txs.filter(t => t.type === 'expense').forEach(t => cats[t.category] = (cats[t.category] || 0) + Number(t.amount || 0));
@@ -532,8 +559,8 @@
 
     window.setAccount = (acc) => {
       currentAccount = acc;
-      document.getElementById('btnAccSchool').classList.toggle('active', acc === 'school');
-      document.getElementById('btnAccPersonal').classList.toggle('active', acc === 'personal');
+      document.querySelectorAll('.acc-school').forEach(b => b.classList.toggle('active', acc === 'school'));
+      document.querySelectorAll('.acc-personal').forEach(b => b.classList.toggle('active', acc === 'personal'));
       renderUI();
     };
 
